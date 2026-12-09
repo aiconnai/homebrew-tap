@@ -1,0 +1,52 @@
+name: Homebrew CI
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Formula/agentshield.rb'
+      - '.github/workflows/homebrew.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'Formula/agentshield.rb'
+      - '.github/workflows/homebrew.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  apple-silicon:
+    name: Formula audit and Apple Silicon install
+    runs-on: macos-15
+    timeout-minutes: 15
+    defaults:
+      run:
+        shell: bash
+    env:
+      FORMULA: aiconnai/tap/agentshield
+      HOMEBREW_NO_AUTO_UPDATE: '1'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Load the checked-out tap
+        run: |
+          test "$(uname -m)" = arm64
+          brew tap aiconnai/tap "file://$GITHUB_WORKSPACE"
+          test "$(git -C "$(brew --repository aiconnai/tap)" rev-parse HEAD)" = "$GITHUB_SHA"
+          if brew command trust >/dev/null 2>&1; then
+            brew trust --formula "$FORMULA"
+          fi
+
+      - name: Audit the formula
+        run: brew audit --formula "$FORMULA"
+
+      - name: Install and test on Apple Silicon
+        run: |
+          brew install --formula "$FORMULA"
+          brew test "$FORMULA"
+          binary="$(brew --prefix "$FORMULA")/bin/agentshield"
+          file -b "$binary" | grep 'Mach-O 64-bit executable arm64'
+          "$binary" --version
