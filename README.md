@@ -6,7 +6,7 @@ Official Homebrew tap for [AgentShield](https://github.com/aiconnai/agentshield)
 
 | Formula | Version | Platforms | Description |
 |---------|---------|-----------|-------------|
-| `agentshield` | `1.0.2` | macOS (Apple Silicon, Intel), Linux (ARM64, x86_64) | Offline security scanner and runtime guard for AI agent extensions (`SHIELD-001..037`, SARIF, auto-fix, MCP proxy) |
+| `agentshield` | `1.2.3` | macOS (Apple Silicon, Intel), Linux (ARM64, x86_64) | Offline security scanner and runtime guard for AI agent extensions (`SHIELD-001..037`, SARIF, auto-fix, MCP proxy) |
 
 ## Installation
 
